@@ -1,0 +1,96 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using System.Collections;
+
+public class PauseMenu : MonoBehaviour
+{
+    public GameObject pausePanel;
+    public CanvasGroup canvasGroup;
+
+    [Header("Blur (Fake Blur)")]
+    public CanvasGroup blurGroup; // dari BlurBackground
+
+    private bool isPaused = false;
+
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (isPaused)
+                StartCoroutine(FadeOut());
+            else
+                StartCoroutine(FadeIn());
+        }
+    }
+
+    IEnumerator FadeIn()
+    {
+        pausePanel.SetActive(true);
+        Time.timeScale = 0f;
+
+        canvasGroup.interactable = true;
+        canvasGroup.blocksRaycasts = true;
+
+        float duration = 0.3f;
+        float time = 0;
+
+        while (time < duration)
+        {
+            time += Time.unscaledDeltaTime;
+
+            // fade panel
+            canvasGroup.alpha = Mathf.Lerp(0, 1, time / duration);
+
+            // fade blur background
+            if (blurGroup != null)
+                blurGroup.alpha = Mathf.Lerp(0, 0.6f, time / duration);
+
+            yield return null;
+        }
+
+        canvasGroup.alpha = 1;
+        if (blurGroup != null) blurGroup.alpha = 0.6f;
+
+        isPaused = true;
+    }
+
+    IEnumerator FadeOut()
+    {
+        float duration = 0.3f;
+        float time = 0;
+
+        while (time < duration)
+        {
+            time += Time.unscaledDeltaTime;
+
+            canvasGroup.alpha = Mathf.Lerp(1, 0, time / duration);
+
+            if (blurGroup != null)
+                blurGroup.alpha = Mathf.Lerp(0.6f, 0, time / duration);
+
+            yield return null;
+        }
+
+        canvasGroup.alpha = 0;
+        if (blurGroup != null) blurGroup.alpha = 0;
+
+        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = false;
+
+        pausePanel.SetActive(false);
+        Time.timeScale = 1f;
+
+        isPaused = false;
+    }
+
+    public void Resume()
+    {
+        StartCoroutine(FadeOut());
+    }
+
+    public void BackToMenu()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("MainMenu");
+    }
+}
